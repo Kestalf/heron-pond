@@ -73,54 +73,38 @@
     }));
   }
   function drawKitten(x,y,running,day){
-    // A typeset silhouette: arched back, tabby fur, raised tail and reaching paws.
-    // Geometry is original; the reference photo is never embedded in the site.
-    const sx=cw*.87,sy=unit*.62,dir=cat.direction;
-    const fur=day?['#302c24','#65563e','#8b7755','#b29b70']:['#6f6450','#aa9670','#d3be8d','#e3d3a9'];
-    const stride=running?Math.sin(cat.phase)*1.7:0;
-    const polygons=[
-      [[-14,-10],[-12,-4],[-9,-1],[-3,-1],[-3,-2.5],[-8,-3.5],[-8,-8]],
-      [[-7,-8],[-6,-3],[-2,-1.5],[1,-1.5],[1,-3],[-3,-4],[-2,-8]],
-      [[3,-9],[5,-5],[11,-1],[18,-1],[18,-2.5],[11,-4],[8,-10]],
-      [[8,-10],[11,-7],[16,-6],[18,-6],[18,-7.5],[13,-8.5],[11,-12]],
-      [[6,-12],[6.5,-17],[11,-13]],
-      [[11,-12],[15,-15],[15,-10]]
-    ];
-    function polygon(px,py,points){
-      let hit=false;
-      for(let i=0,j=points.length-1;i<points.length;j=i++){
-        const a=points[i],b=points[j];
-        if((a[1]>py)!==(b[1]>py)&&px<(b[0]-a[0])*(py-a[1])/(b[1]-a[1])+a[0])hit=!hit;
-      }
-      return hit;
-    }
-    function shape(px,py){
-      const tailX=-16.3+Math.sin((py+25)*.18)*1.4+Math.sin(clock*3)*.45;
-      if(py>=-27&&py<=-11&&Math.abs(px-tailX)<(py<-24?.8:1.35))return 1;
-      if(((px+6)/10.7)**2+((py+11)/6.7)**2<1)return 2;
-      if(((px-3.2)/6.3)**2+((py+9.7)/5.5)**2<1)return 3;
-      if(((px-9.7)/5.2)**2+((py+10)/4)**2<1)return 4;
-      if(((px-13.3)/2.7)**2+((py+7.7)/2)**2<1)return 4;
-      for(let i=0;i<polygons.length;i++){
-        const offset=i<4&&py>-6?(i%2?-stride:stride):0;
-        if(polygon(px-offset,py,polygons[i]))return i<4?5:4;
-      }
-      return 0;
-    }
-    const hash=(a,b)=>{const n=Math.sin(a*127.1+b*311.7)*43758.5453;return n-Math.floor(n);};
-    for(let row=-28;row<=0;row++)for(let col=-20;col<=21;col++){
-      const part=shape(col,row);if(!part)continue;
-      const edge=!shape(col-1,row)||!shape(col+1,row)||!shape(col,row-1)||!shape(col,row+1);
-      const seed=hash(col,row),stripe=Math.sin(col*.85+row*.5+Math.sin(row*.55)*1.8)>.4;
-      const light=part===4?2:stripe?0:seed>.5?2:1;
-      let ch=edge?[';',"'",':',',','^'][Math.floor(seed*5)]:stripe?[':',':',';','='][Math.floor(seed*4)]:['+','*',';',':'][Math.floor(seed*4)];
-      glyph(ch,x+dir*col*sx,y+row*sy,fur[edge?2:light],edge?.85:1);
-      if(edge&&part!==5&&seed>.72)glyph(seed>.85?'`':'.',x+dir*(col+.65)*sx,y+(row-.25)*sy,fur[3],.55);
-    }
-    const face=(ch,px,py,color=fur[3])=>glyph(ch,x+dir*px*sx,y+py*sy,color);
-    face(blink>0?'-':'o',12,-10,day?'#80631b':'#ebd384');
-    face('/',10,-12);face('>',15,-7.5,day?'#845c59':'#d5a4a0');
-    face('_',13,-6.5);face('-',16,-8,fur[2]);face('~',17,-9,fur[2]);face('-',17,-6.5,fur[2]);
+    const dir=cat.direction;
+    const outline=day?'#5a4938':'#e4d1ab';
+    const stripe=day?'#9a7952':'#927b58';
+    const nose=day?'#b75f7c':'#efadc4';
+    const art=(rows,px,py,color=outline)=>textArt(rows,x+dir*px*cw,y+py*unit,color,1,dir<0);
+    const sway=Math.sin(clock*3)*.45;
+    art([' .-.','(  /','| |','| |','| |','|  \\', ' \\  `-.',"  `---'"],-15+sway,-16);
+    art([
+      '      .-""""-.',
+      '   .-\'        `-.',
+      ' .\'              `.',
+      '/                  \\',
+      '(                   `-.',
+      ' \\     .----.          )',
+      '  `-.__/      \\_____.-\''
+    ],-12,-10);
+    art(['  / /',' / /      / /','         / /'], -7,-9,stripe);
+    // Open spaces keep the face and individual paws readable at small sizes.
+    art([
+      ' /\\     /\\',
+      '/  \\___/  \\',
+      '(         )',
+      blink>0?'|  -   -  |':'|  o   o  |',
+      '=\\   ^   /=',
+      '  `-.w.-\''
+    ],6,-12);
+    art(['^'],11,-8,nose);
+    const step=running?Math.sin(cat.phase):0;
+    art(step>.2?[' / /','(_/']:[' | |','(__)'],-8,-3);
+    art(step<-.2?[' / /','(_/']:[' | |','(__)'],-5,-3,stripe);
+    art(step<-.2?['  / /',' (_/___']:['  | |','  (___)'],6,-3);
+    art(step>.2?[' / /','(_/']:[' | |','(__)'],9,-3,stripe);
   }
   function yarnHeight(){return flight?Math.sin(Math.PI*clamp(flight.age/flight.duration,0,1))*Math.min(90,height*.2):0;}
   function draw(){
@@ -226,7 +210,7 @@
     }
     if(!trail.length||Math.hypot(yarn.x-trail.at(-1).x,yarn.y-trail.at(-1).y)>8){trail.push({x:yarn.x,y:yarn.y});if(trail.length>36)trail.shift();}
     const dx=yarn.x-cat.x,dy=yarn.y-cat.y,distance=Math.hypot(dx,dy);
-    const stop=cw*18;
+    const stop=cw*24;
     moving=catchable&&distance>stop;
     if(!drag?.cat){
       const maxSpeed=width<600?190:245;
