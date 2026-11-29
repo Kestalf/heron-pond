@@ -4,23 +4,29 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0b1715">
-  <meta name="description" content="Маленький ASCII-пруд. Цапля шагает по воде, и от её лап расходятся круги.">
-  <title>Тихая вода — ASCII-пруд</title>
+  <meta name="description" content="Две живые ASCII-миниатюры: цапля на воде и котёнок, который гоняется за клубком. Бросайте клубок и играйте.">
+  <title>Тихая вода — цапля и котёнок</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%230b1715'/%3E%3Ctext x='8' y='29' font-size='28' fill='%23d7e3c5'%3E~%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
   <script defer src="pond.js"></script>
+  <script defer src="kitten.js"></script>
 </head>
 <body>
   <main>
     <header class="masthead">
       <a class="brand" href="./" aria-label="Тихая вода, главная"><span class="brand-mark" aria-hidden="true">≈</span> тихая вода</a>
-      <span class="edition">ASCII-ПРУД <span class="divider">/</span> ЖИВАЯ МИНИАТЮРА</span>
+      <span class="edition">ASCII-МИР <span class="divider">/</span> ЖИВЫЕ МИНИАТЮРЫ</span>
       <button id="theme" class="icon-button" aria-label="Включить дневной свет" title="Сменить освещение"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
     </header>
     <section class="intro">
-      <div><div class="eyebrow"><span class="live-dot"></span> МЕСТО, ГДЕ МОЖНО НЕ СПЕШИТЬ</div><h1>Побыть у воды.</h1></div>
-      <p>Цапля идёт своим шагом.<br>Вода помнит каждое касание.</p>
+      <div><div class="eyebrow"><span class="live-dot"></span> МЕСТО, ГДЕ МОЖНО НЕ СПЕШИТЬ</div><h1 id="scene-title">Побыть у воды.</h1></div>
+      <p id="scene-description">Цапля идёт своим шагом.<br>Вода помнит каждое касание.</p>
     </section>
+    <div class="scene-tabs" role="tablist" aria-label="Выбрать миниатюру">
+      <button id="pond-tab" role="tab" aria-selected="true" aria-controls="pond-view" tabindex="0"><span aria-hidden="true">~ ~</span> Пруд</button>
+      <button id="kitten-tab" role="tab" aria-selected="false" aria-controls="kitten-view" tabindex="-1"><span aria-hidden="true">=^.^=</span> Котёнок</button>
+    </div>
+    <div id="pond-view" role="tabpanel" aria-labelledby="pond-tab">
     <section class="pond" aria-label="Анимированный ASCII-пруд с гуляющей цаплей">
       <canvas id="scene" role="img" aria-label="Цапля из ASCII-символов медленно шагает по пруду. От каждого шага расходятся волны. Нажмите на воду, чтобы добавить круги."></canvas>
       <div class="scene-label"><span id="time-label">НОЧЬ НА МЕЛКОВОДЬЕ</span><span class="scene-line"></span></div>
@@ -32,6 +38,21 @@
       <div class="transport"><button id="pause" class="pause" aria-label="Приостановить анимацию"><svg id="pause-icon" viewBox="0 0 20 20" width="16" height="16" fill="currentColor"><path d="M5 4h3v12H5zm7 0h3v12h-3z"/></svg><span id="pause-label">Пауза</span></button><span class="control-divider"></span><span class="status" id="status" aria-live="polite">Цапля гуляет</span></div>
       <label class="speed" for="speed"><span>Темп</span><span class="pace-end">медленно</span><input type="range" id="speed" min="0.35" max="1.6" step="0.05" value="0.7" aria-label="Скорость движения цапли"><span class="pace-end">быстрее</span></label>
     </section>
+    </div>
+    <div id="kitten-view" role="tabpanel" aria-labelledby="kitten-tab" hidden>
+      <section class="pond kitten-playground" aria-label="Котёнок и клубок ниток">
+        <canvas id="kitten-scene" tabindex="0" role="application" aria-label="Игра с ASCII-котёнком. Нажмите на пол, чтобы бросить клубок. Перетаскивайте клубок или котёнка. Стрелки перемещают клубок, пробел ставит игру на паузу."></canvas>
+        <div class="scene-label"><span>МАЛЕНЬКАЯ ОХОТА</span><span class="scene-line"></span></div>
+        <div class="catch-count" id="catch-count" aria-label="Поймано клубков">ПОЙМАНО <span>0</span></div>
+        <div class="scene-caption kitten-caption"><span class="touch-icon" aria-hidden="true">(@)</span> клик — бросить · тяните клубок или котёнка</div>
+        <noscript><p class="fallback">Для игры с котёнком включите JavaScript в браузере.</p></noscript>
+      </section>
+      <section class="controls kitten-controls" aria-label="Управление игрой">
+        <div class="transport"><button id="kitten-pause" class="pause" aria-pressed="false">Пауза</button><span class="control-divider"></span><span class="status" id="kitten-status" aria-live="polite">Котёнок ждёт клубок</span></div>
+        <button id="throw-yarn" class="throw-button"><span aria-hidden="true">(@)</span> Бросить клубок</button>
+      </section>
+      <p class="keyboard-hint">Можно играть и с клавиатуры: выберите сцену, двигайте клубок стрелками. Пробел — пауза.</p>
+    </div>
     <footer><span>Немного символов. Немного тишины.</span><span>Всё движется, даже когда кажется, что нет.</span></footer>
   </main>
 </body>

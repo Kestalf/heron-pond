@@ -37,6 +37,7 @@
   const random = (x,y) => fract(Math.sin(x*127.1+y*311.7)*43758.5453);
   function resize() {
     const r=canvas.getBoundingClientRect(); width=r.width; height=r.height;
+    if (!width || !height) return;
     const dpr=Math.min(devicePixelRatio||1,2); canvas.width=Math.round(width*dpr); canvas.height=Math.round(height*dpr);
     ctx.setTransform(dpr,0,0,dpr,0,0);
     cellH = width < 600 ? 10.3 : Math.min(14, height / 34);
@@ -131,8 +132,9 @@
   }
   function tick(now){
     const dt=last?Math.min((now-last)/1000,.05):0; last=now;
-    if(!paused)time+=dt*Number(speedInput.value);
-    if(!paused || frame===0)render();
+    const active=!document.querySelector('#pond-view').hidden && !document.hidden;
+    if(!paused && active)time+=dt*Number(speedInput.value);
+    if(active && (!paused || frame===0))render();
     frame++; requestAnimationFrame(tick);
   }
   function updatePause(){
@@ -156,7 +158,7 @@
     if(y<rows*.4)return;
     addRipple(x,y,1.5);render();
   });
-  window.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body){e.preventDefault();paused=!paused;updatePause();}});
+  window.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body&&!document.querySelector('#pond-view').hidden){e.preventDefault();paused=!paused;updatePause();}});
   document.addEventListener('visibilitychange',()=>{last=0;});
   new ResizeObserver(resize).observe(canvas);
   updatePause();resize();requestAnimationFrame(tick);
