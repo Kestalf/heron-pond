@@ -11,28 +11,35 @@
   let paused = reducedMotion, last = 0, clock = 0, catches = 0, catchable = true;
   let drag = null, pointer = null, target = null, flight = null, moving = false;
   let trail = [], prints = [], sparks = [], lastPrint = 0, blink = 0;
+  let autoAt = 3, userUntil = 0, autoplays = 0;
   const cat = {x:0,y:0,vx:0,vy:0,direction:1,phase:0,pounce:0};
   const yarn = {x:0,y:0,vx:0,vy:0,spin:0};
   const sprite = [
-    '          /\\_/\\',
-    '     ____/ o o )',
-    '  .-\'    `  ^ /',
-    ' /   .    ___/',
-    ' \\___/---\''
+    '                   /\\___/\\',
+    '                  /       \\',
+    '                 |  o   o  |',
+    '                =(=   ^   =)=',
+    '                  \\  \'-\'  /',
+    '         .---------`-----\' .',
+    '       .\'   .        .     \\',
+    '      /    /         |      )',
+    '     (    (        __/     /',
+    '      \\    `-.____\'_____.-\'',
+    '       `-.___...-----\''
   ];
   const clamp = (n,a,b) => Math.max(a,Math.min(b,n));
   const rand = (a,b) => a + Math.random()*(b-a);
   function say(text){ if(status.textContent!==text)status.textContent=text; }
   function bounds(p, margin){
     p.x=clamp(p.x,margin,width-margin);
-    p.y=clamp(p.y,Math.max(120,height*.36),height-66);
+    p.y=clamp(p.y,Math.max(unit*13+42,height*.45),height-66);
     return p;
   }
   function setPaused(value){
     paused=value; pauseButton.textContent=paused?'Продолжить':'Пауза';
     pauseButton.setAttribute('aria-pressed',String(paused));
     document.body.classList.toggle('kitten-paused',paused);
-    say(paused?'Маленький перерыв':catchable?'Котёнок ищет клубок':'Мур-р. Бросьте ещё!');
+    say(paused?'Маленький перерыв':catchable?'Котёнок ищет клубок':'Мур-р. Сейчас снова поиграем.');
     last=0; draw();
   }
   function selectScene(name,updateHash=true){
@@ -41,7 +48,7 @@
     tabs.forEach(t=>{const selected=t.id===(active?'kitten-tab':'pond-tab');t.setAttribute('aria-selected',String(selected));t.tabIndex=selected?0:-1;});
     document.body.classList.toggle('kitten-active',active);
     document.querySelector('#scene-title').textContent=active?'Ещё один клубок.':'Побыть у воды.';
-    document.querySelector('#scene-description').innerHTML=active?'У счастья четыре лапы.<br>И один очень важный клубок.':'Цапля идёт своим шагом.<br>Вода помнит каждое касание.';
+    document.querySelector('#scene-description').innerHTML=active?'Сам себе охотник.<br>Но с вами играть ещё интереснее.':'Цапля идёт своим шагом.<br>Вода помнит каждое касание.';
     if(updateHash) history.replaceState(null,'',active?'#kitten':location.pathname+location.search);
     if(active) resize(); else endDrag();
     last=0;
@@ -60,14 +67,14 @@
     const oldWidth=width,oldHeight=height; width=rect.width;height=rect.height;
     const dpr=Math.min(devicePixelRatio||1,2);
     canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
-    unit=width<600?12:15;cw=unit*.61;
+    unit=width<600?10:13;cw=unit*.61;
     if(!oldWidth){cat.x=width*.32;cat.y=height*.67;yarn.x=width*.69;yarn.y=height*.69;}
     else{
       for(const p of [cat,yarn]){p.x*=width/oldWidth;p.y*=height/oldHeight;}
       if(target){target.x*=width/oldWidth;target.y*=height/oldHeight;}
       flight=null;trail=[];prints=[];sparks=[];
     }
-    bounds(cat,unit*5.5);bounds(yarn,30);if(target)bounds(target,30);draw();
+    bounds(cat,cw*15);bounds(yarn,unit*4.8);if(target)bounds(target,unit*4.8);draw();
   }
   function glyph(ch,x,y,color,alpha=1){
     ctx.fillStyle=color;ctx.globalAlpha=alpha;ctx.fillText(ch,x,y);ctx.globalAlpha=1;
@@ -107,50 +114,80 @@
     const bob=running?Math.abs(Math.sin(cat.phase))*4:Math.sin(clock*2)*1.2;
     const hop=cat.pounce>0?Math.sin((1-cat.pounce/.48)*Math.PI)*16:0;
     const catY=cat.y-bob-hop;
-    const origin=cat.x-cat.direction*cw*7;
-    glyph('._ _ _ _ _.',cat.x-cw*5,cat.y+unit*.65,floor,.2);
+    const origin=cat.x-cat.direction*cw*12;
+    glyph('._ _ _ _ _ _ _ _.',cat.x-cw*7,cat.y+unit*.65,floor,.2);
     // Tail and alternating paws remain animated while the kitten runs.
     const tailWave=Math.sin(clock*4)*unit*.35;
     for(let i=0;i<5;i++){
-      const tx=cat.x-cat.direction*(cw*(7+i*.65));
-      const ty=catY-unit*(2.1+i*.6)+Math.sin(i*.8+clock*4)*unit*.3;
+      const tx=cat.x-cat.direction*(cw*(7+i*1.1));
+      const ty=catY-unit*(3+i*.7)+Math.sin(i*.8+clock*4)*unit*.3;
       glyph(i===4?'(':i===0?'_':'~',tx,ty+tailWave,ink,.85);
     }
     let pose=sprite;
-    if(blink>0)pose=sprite.map(row=>row.replace('o o','- -'));
-    textArt(pose,origin,catY-unit*7,ink,.95,cat.direction<0);
+    if(blink>0)pose=sprite.map(row=>row.replace('o   o','-   -'));
+    textArt(pose,origin,catY-unit*13,ink,.95,cat.direction<0);
     for(let leg=0;leg<4;leg++){
       const stride=running?Math.sin(cat.phase+(leg%2)*Math.PI)*cw*1.1:0;
-      const px=cat.x+cat.direction*(leg<2?-cw*3:cw*2)+(leg%2)*cw*.7;
-      const py=catY-unit*2.5;
-      textArt([running?(stride>0?' /':' \\'):' |',running?(stride>0?'(_':'_)'):'(_)'],px+stride,py,ink,leg%2?.52:1,cat.direction<0);
+      const px=cat.x+cat.direction*(leg<2?-cw*3:cw*8)+(leg%2)*cw*.7;
+      const py=catY-unit*3;
+      const reach=cat.pounce>0&&leg>=2?cw*2:0;
+      textArt([running?(stride>0?' /|':' \\|'):' | |',running?(stride>0?'(_/':'\\_)'):'(__)'],px+stride+cat.direction*reach,py,ink,leg%2?.52:1,cat.direction<0);
     }
     const lift=yarnHeight();
-    glyph('( ___ )',yarn.x-cw*3,yarn.y+unit*.5,floor,.22);
-    const ball = Math.floor(yarn.spin)%2===0?[' .--. ','/ /\\ \\','|\\// |','\\_/__/'," `--' "]:[' .--. ','/ \\/ \\','|/\\/|','\\__/_/'," `--' "];
-    textArt(ball,yarn.x-cw*2.5,yarn.y-unit*3-lift,warm,1);
+    glyph('( _ _ _ _ _ )',yarn.x-cw*6,yarn.y+unit*.5,floor,.22);
+    const ball = Math.floor(yarn.spin)%2===0?[
+      '    .-~~~~-.',
+      '  .\' / /\\  `.',
+      ' / / /  \\ \\ \\',
+      '| | / /\\ \\ | |',
+      '| \\ \\ \\/ / / |',
+      '|  \\_\\__/ /  |',
+      ' \\  / /  /  /',
+      '  `._/__/_.\'',
+      '     `--\''
+    ]:[
+      '    .-~~~~-.',
+      '  .\' \\ \\/ /`.',
+      ' / \\ \\  / / \\',
+      '| | \\ \\/ / | |',
+      '| / / /\\ \\ \\ |',
+      '|  / /__\\_\\  |',
+      ' \\  \\ \\  \\  /',
+      '  `._\\__\\_.\'',
+      '     `--\''
+    ];
+    textArt(ball,yarn.x-cw*6.5,yarn.y-unit*7.5-lift,warm,1);
     for(const p of sparks){
       const age=clock-p.born;glyph(p.ch,p.x+p.vx*age,p.y+p.vy*age+35*age*age,warm,Math.max(0,1-age/.9));
     }
-    if(!catchable&&cat.pounce>0)glyph('purrr',cat.x-cw*2,catY-unit*9,warm,.7);
+    if(cat.pounce>0)glyph(!catchable?'purrr':'mrr?',cat.x-cw*2,catY-unit*15,warm,.7);
     canvas.dataset.catX=String(Math.round(cat.x));canvas.dataset.catY=String(Math.round(cat.y));
     canvas.dataset.yarnX=String(Math.round(yarn.x));canvas.dataset.yarnY=String(Math.round(yarn.y));
     canvas.dataset.catches=String(catches);canvas.dataset.state=paused?'paused':drag?'dragging':flight?'throwing':moving?'chasing':'resting';
+    canvas.dataset.autoplays=String(autoplays);
   }
   function startChase(){
     catchable=true;cat.pounce=0;
     say('Котёнок бежит за клубком');
   }
   function throwTo(point){
+    userUntil=clock+4;
     if(paused)setPaused(false);
-    const dest=bounds({...point},30),from={x:yarn.x,y:yarn.y};
+    const dest=bounds({...point},unit*4.8),from={x:yarn.x,y:yarn.y};
     target=dest;flight={from,to:dest,age:0,duration:clamp(Math.hypot(dest.x-from.x,dest.y-from.y)/650,.3,.85)};
     yarn.vx=0;yarn.vy=0;trail=[];startChase();
   }
   function throwRandom(){
     // Place it far enough away to get a proper chase, even on a phone.
-    const x=cat.x<width*.5?rand(width*.65,width-35):rand(35,width*.35);
-    throwTo({x,y:rand(Math.max(135,height*.43),height-75)});
+    const x=cat.x<width*.5?rand(width*.65,width-unit*5):rand(unit*5,width*.35);
+    throwTo({x,y:rand(Math.max(unit*13+42,height*.48),height-75)});
+  }
+  function playByHimself(){
+    const direction=yarn.x>width*.5?-1:1;
+    yarn.vx=direction*rand(width<600?230:330,width<600?360:520);
+    yarn.vy=rand(-65,65);flight=null;target=null;trail=[];
+    startChase();cat.pounce=.48;autoplays++;autoAt=Infinity;
+    say('Поддел лапкой — и вдогонку!');
   }
   function update(dt){
     clock+=dt;blink=Math.sin(clock*1.1)>0.996?.12:Math.max(0,blink-dt);
@@ -162,14 +199,14 @@
       if(t>=1){flight=null;target=null;}
     }else if(!drag?.yarn){
       yarn.x+=yarn.vx*dt;yarn.y+=yarn.vy*dt;
-      const prev={x:yarn.x,y:yarn.y};bounds(yarn,30);
+      const prev={x:yarn.x,y:yarn.y};bounds(yarn,unit*4.8);
       if(prev.x!==yarn.x)yarn.vx*=-.5;if(prev.y!==yarn.y)yarn.vy*=-.5;
       const decay=Math.exp(-3.3*dt);yarn.vx*=decay;yarn.vy*=decay;
       yarn.spin+=Math.hypot(yarn.vx,yarn.vy)*dt*.025;
     }
     if(!trail.length||Math.hypot(yarn.x-trail.at(-1).x,yarn.y-trail.at(-1).y)>8){trail.push({x:yarn.x,y:yarn.y});if(trail.length>36)trail.shift();}
     const dx=yarn.x-cat.x,dy=yarn.y-cat.y,distance=Math.hypot(dx,dy);
-    const stop=cw*5.4;
+    const stop=cw*18;
     moving=catchable&&distance>stop;
     if(!drag?.cat){
       const maxSpeed=width<600?190:245;
@@ -177,19 +214,20 @@
       const smooth=1-Math.exp(-9*dt);
       cat.vx+=((distance?dx/distance*velocity:0)-cat.vx)*smooth;
       cat.vy+=((distance?dy/distance*velocity:0)-cat.vy)*smooth;
-      cat.x+=cat.vx*dt;cat.y+=cat.vy*dt;bounds(cat,unit*5.5);
+      cat.x+=cat.vx*dt;cat.y+=cat.vy*dt;bounds(cat,cw*15);
       if(Math.abs(dx)>8)cat.direction=dx>0?1:-1;
       const speed=Math.hypot(cat.vx,cat.vy);cat.phase+=speed*dt*.07;
       if(speed>30&&clock-lastPrint>.13){
         prints.push({x:cat.x,y:cat.y+unit*.3,age:0,side:Math.floor(cat.phase)%2});lastPrint=clock;
       }
       if(distance<stop+5&&catchable&&!flight&&!drag?.yarn&&Math.hypot(yarn.vx,yarn.vy)<60){
-        catchable=false;catches++;cat.pounce=.48;
+        catchable=false;catches++;cat.pounce=.48;moving=false;autoAt=clock+rand(1.7,3.2);
         document.querySelector('#catch-count span').textContent=String(catches);
-        say('Поймал! Мур-р. Бросьте ещё.');
+        say('Поймал! Мур-р. Сейчас подденет лапкой.');
         for(let i=0;i<7;i++)sparks.push({x:yarn.x,y:yarn.y-unit*2,born:clock,vx:rand(-45,45),vy:rand(-65,-20),ch:i%2?'+':'.'});
       }
     }
+    if(!catchable&&!drag&&clock>=autoAt&&clock>=userUntil)playByHimself();
   }
   function position(e){const rect=canvas.getBoundingClientRect();return {x:e.clientX-rect.left,y:e.clientY-rect.top};}
   function endDrag(){
@@ -198,10 +236,11 @@
   }
   canvas.addEventListener('pointerdown',e=>{
     if(e.button!==0)return;e.preventDefault();canvas.focus({preventScroll:true});
-    const p=position(e),ballDistance=Math.hypot(p.x-yarn.x,p.y-(yarn.y-unit*1.5-yarnHeight()));
-    const catHit=Math.abs(p.x-cat.x)<unit*6&&p.y>cat.y-unit*8&&p.y<cat.y+unit;
-    if(ballDistance<unit*3.3||catHit){
-      const isYarn=ballDistance<unit*3.3;
+    userUntil=clock+4;
+    const p=position(e),ballDistance=Math.hypot(p.x-yarn.x,p.y-(yarn.y-unit*4-yarnHeight()));
+    const catHit=Math.abs(p.x-cat.x)<cw*13&&p.y>cat.y-unit*13&&p.y<cat.y+unit;
+    if(ballDistance<unit*4.5||catHit){
+      const isYarn=ballDistance<unit*4.5;
       if(paused)setPaused(false);
       const subject=isYarn?yarn:cat;
       drag={id:e.pointerId,yarn:isYarn,cat:!isYarn,offsetX:subject.x-p.x,offsetY:subject.y-p.y,moved:false};
@@ -213,9 +252,10 @@
   });
   canvas.addEventListener('pointermove',e=>{
     if(!drag||drag.id!==e.pointerId)return;
+    userUntil=clock+4;
     const p=position(e),now=performance.now(),dt=Math.max(.012,(now-pointer.at)/1000);
     const subject=drag.yarn?yarn:cat;
-    subject.x=p.x+drag.offsetX;subject.y=p.y+drag.offsetY;bounds(subject,drag.yarn?30:unit*5.5);
+    subject.x=p.x+drag.offsetX;subject.y=p.y+drag.offsetY;bounds(subject,drag.yarn?unit*4.8:cw*15);
     if(drag.yarn){
       yarn.vx=clamp((p.x-pointer.x)/dt,-1100,1100);yarn.vy=clamp((p.y-pointer.y)/dt,-700,700);yarn.spin+=.2;
     }
@@ -224,6 +264,7 @@
   });
   canvas.addEventListener('pointerup',e=>{
     if(!drag||drag.id!==e.pointerId)return;
+    userUntil=clock+4;
     if(drag.yarn&&performance.now()-pointer.at>90){yarn.vx=0;yarn.vy=0;}
     const wasCat=drag.cat;endDrag();if(wasCat)startChase();draw();
   });
