@@ -14,25 +14,12 @@
   let autoAt = 3, userUntil = 0, autoplays = 0;
   const cat = {x:0,y:0,vx:0,vy:0,direction:1,phase:0,pounce:0};
   const yarn = {x:0,y:0,vx:0,vy:0,spin:0};
-  const sprite = [
-    '                   /\\___/\\',
-    '                  /       \\',
-    '                 |  o   o  |',
-    '                =(=   ^   =)=',
-    '                  \\  \'-\'  /',
-    '         .---------`-----\' .',
-    '       .\'   .        .     \\',
-    '      /    /         |      )',
-    '     (    (        __/     /',
-    '      \\    `-.____\'_____.-\'',
-    '       `-.___...-----\''
-  ];
   const clamp = (n,a,b) => Math.max(a,Math.min(b,n));
   const rand = (a,b) => a + Math.random()*(b-a);
   function say(text){ if(status.textContent!==text)status.textContent=text; }
   function bounds(p, margin){
     p.x=clamp(p.x,margin,width-margin);
-    p.y=clamp(p.y,Math.max(unit*13+42,height*.45),height-66);
+    p.y=clamp(p.y,Math.max(p===cat?unit*18+22:unit*13+42,height*.45),height-66);
     return p;
   }
   function setPaused(value){
@@ -80,16 +67,66 @@
     ctx.fillStyle=color;ctx.globalAlpha=alpha;ctx.fillText(ch,x,y);ctx.globalAlpha=1;
   }
   function textArt(rows,x,y,color,alpha=1,mirror=false){
-    const swaps={'/':'\\','\\':'/','(':")",')':'(','<':'>','>':'<'};
+    const swaps={'/':'\\','\\':'/','(':")",')':'(','<':'>','>':'<',"'":'`','`':"'"};
     rows.forEach((row,r)=>[...row].forEach((char,c)=>{
       if(char!==' ')glyph(mirror?(swaps[char]||char):char,x+(mirror?-c:c)*cw,y+r*unit,color,alpha);
     }));
+  }
+  function drawKitten(x,y,running,day){
+    // A typeset silhouette: arched back, tabby fur, raised tail and reaching paws.
+    // Geometry is original; the reference photo is never embedded in the site.
+    const sx=cw*.87,sy=unit*.62,dir=cat.direction;
+    const fur=day?['#302c24','#65563e','#8b7755','#b29b70']:['#6f6450','#aa9670','#d3be8d','#e3d3a9'];
+    const stride=running?Math.sin(cat.phase)*1.7:0;
+    const polygons=[
+      [[-14,-10],[-12,-4],[-9,-1],[-3,-1],[-3,-2.5],[-8,-3.5],[-8,-8]],
+      [[-7,-8],[-6,-3],[-2,-1.5],[1,-1.5],[1,-3],[-3,-4],[-2,-8]],
+      [[3,-9],[5,-5],[11,-1],[18,-1],[18,-2.5],[11,-4],[8,-10]],
+      [[8,-10],[11,-7],[16,-6],[18,-6],[18,-7.5],[13,-8.5],[11,-12]],
+      [[6,-12],[6.5,-17],[11,-13]],
+      [[11,-12],[15,-15],[15,-10]]
+    ];
+    function polygon(px,py,points){
+      let hit=false;
+      for(let i=0,j=points.length-1;i<points.length;j=i++){
+        const a=points[i],b=points[j];
+        if((a[1]>py)!==(b[1]>py)&&px<(b[0]-a[0])*(py-a[1])/(b[1]-a[1])+a[0])hit=!hit;
+      }
+      return hit;
+    }
+    function shape(px,py){
+      const tailX=-16.3+Math.sin((py+25)*.18)*1.4+Math.sin(clock*3)*.45;
+      if(py>=-27&&py<=-11&&Math.abs(px-tailX)<(py<-24?.8:1.35))return 1;
+      if(((px+6)/10.7)**2+((py+11)/6.7)**2<1)return 2;
+      if(((px-3.2)/6.3)**2+((py+9.7)/5.5)**2<1)return 3;
+      if(((px-9.7)/5.2)**2+((py+10)/4)**2<1)return 4;
+      if(((px-13.3)/2.7)**2+((py+7.7)/2)**2<1)return 4;
+      for(let i=0;i<polygons.length;i++){
+        const offset=i<4&&py>-6?(i%2?-stride:stride):0;
+        if(polygon(px-offset,py,polygons[i]))return i<4?5:4;
+      }
+      return 0;
+    }
+    const hash=(a,b)=>{const n=Math.sin(a*127.1+b*311.7)*43758.5453;return n-Math.floor(n);};
+    for(let row=-28;row<=0;row++)for(let col=-20;col<=21;col++){
+      const part=shape(col,row);if(!part)continue;
+      const edge=!shape(col-1,row)||!shape(col+1,row)||!shape(col,row-1)||!shape(col,row+1);
+      const seed=hash(col,row),stripe=Math.sin(col*.85+row*.5+Math.sin(row*.55)*1.8)>.4;
+      const light=part===4?2:stripe?0:seed>.5?2:1;
+      let ch=edge?[';',"'",':',',','^'][Math.floor(seed*5)]:stripe?[':',':',';','='][Math.floor(seed*4)]:['+','*',';',':'][Math.floor(seed*4)];
+      glyph(ch,x+dir*col*sx,y+row*sy,fur[edge?2:light],edge?.85:1);
+      if(edge&&part!==5&&seed>.72)glyph(seed>.85?'`':'.',x+dir*(col+.65)*sx,y+(row-.25)*sy,fur[3],.55);
+    }
+    const face=(ch,px,py,color=fur[3])=>glyph(ch,x+dir*px*sx,y+py*sy,color);
+    face(blink>0?'-':'o',12,-10,day?'#80631b':'#ebd384');
+    face('/',10,-12);face('>',15,-7.5,day?'#845c59':'#d5a4a0');
+    face('_',13,-6.5);face('-',16,-8,fur[2]);face('~',17,-9,fur[2]);face('-',17,-6.5,fur[2]);
   }
   function yarnHeight(){return flight?Math.sin(Math.PI*clamp(flight.age/flight.duration,0,1))*Math.min(90,height*.2):0;}
   function draw(){
     if(!width||!active)return;
     const day=document.body.classList.contains('day');
-    const ink=day?'#4d5d45':'#d9dcb7',floor=day?'#72836b':'#64806a',warm=day?'#a45b41':'#dfaa83';
+    const floor=day?'#72836b':'#64806a',warm=day?'#b8547d':'#ee9fbf';
     ctx.clearRect(0,0,width,height);ctx.font=`${unit}px "Courier New",monospace`;ctx.textBaseline='middle';
     // The whole room is typeset, including the carpet and the loose thread.
     for(let y=height*.32;y<height-40;y+=unit*2){
@@ -114,25 +151,8 @@
     const bob=running?Math.abs(Math.sin(cat.phase))*4:Math.sin(clock*2)*1.2;
     const hop=cat.pounce>0?Math.sin((1-cat.pounce/.48)*Math.PI)*16:0;
     const catY=cat.y-bob-hop;
-    const origin=cat.x-cat.direction*cw*12;
     glyph('._ _ _ _ _ _ _ _.',cat.x-cw*7,cat.y+unit*.65,floor,.2);
-    // Tail and alternating paws remain animated while the kitten runs.
-    const tailWave=Math.sin(clock*4)*unit*.35;
-    for(let i=0;i<5;i++){
-      const tx=cat.x-cat.direction*(cw*(7+i*1.1));
-      const ty=catY-unit*(3+i*.7)+Math.sin(i*.8+clock*4)*unit*.3;
-      glyph(i===4?'(':i===0?'_':'~',tx,ty+tailWave,ink,.85);
-    }
-    let pose=sprite;
-    if(blink>0)pose=sprite.map(row=>row.replace('o   o','-   -'));
-    textArt(pose,origin,catY-unit*13,ink,.95,cat.direction<0);
-    for(let leg=0;leg<4;leg++){
-      const stride=running?Math.sin(cat.phase+(leg%2)*Math.PI)*cw*1.1:0;
-      const px=cat.x+cat.direction*(leg<2?-cw*3:cw*8)+(leg%2)*cw*.7;
-      const py=catY-unit*3;
-      const reach=cat.pounce>0&&leg>=2?cw*2:0;
-      textArt([running?(stride>0?' /|':' \\|'):' | |',running?(stride>0?'(_/':'\\_)'):'(__)'],px+stride+cat.direction*reach,py,ink,leg%2?.52:1,cat.direction<0);
-    }
+    drawKitten(cat.x,catY,running,day);
     const lift=yarnHeight();
     glyph('( _ _ _ _ _ )',yarn.x-cw*6,yarn.y+unit*.5,floor,.22);
     const ball = Math.floor(yarn.spin)%2===0?[
@@ -160,7 +180,7 @@
     for(const p of sparks){
       const age=clock-p.born;glyph(p.ch,p.x+p.vx*age,p.y+p.vy*age+35*age*age,warm,Math.max(0,1-age/.9));
     }
-    if(cat.pounce>0)glyph(!catchable?'purrr':'mrr?',cat.x-cw*2,catY-unit*15,warm,.7);
+    if(cat.pounce>0)glyph(!catchable?'purrr':'mrr?',cat.x-cw*2,catY-unit*17,warm,.7);
     canvas.dataset.catX=String(Math.round(cat.x));canvas.dataset.catY=String(Math.round(cat.y));
     canvas.dataset.yarnX=String(Math.round(yarn.x));canvas.dataset.yarnY=String(Math.round(yarn.y));
     canvas.dataset.catches=String(catches);canvas.dataset.state=paused?'paused':drag?'dragging':flight?'throwing':moving?'chasing':'resting';
@@ -238,7 +258,7 @@
     if(e.button!==0)return;e.preventDefault();canvas.focus({preventScroll:true});
     userUntil=clock+4;
     const p=position(e),ballDistance=Math.hypot(p.x-yarn.x,p.y-(yarn.y-unit*4-yarnHeight()));
-    const catHit=Math.abs(p.x-cat.x)<cw*13&&p.y>cat.y-unit*13&&p.y<cat.y+unit;
+    const catHit=Math.abs(p.x-cat.x)<cw*17&&p.y>cat.y-unit*17&&p.y<cat.y+unit;
     if(ballDistance<unit*4.5||catHit){
       const isYarn=ballDistance<unit*4.5;
       if(paused)setPaused(false);
