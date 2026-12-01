@@ -4,12 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0b1715">
-  <meta name="description" content="Две живые ASCII-миниатюры: цапля на воде и котёнок, который гоняется за клубком. Бросайте клубок и играйте.">
-  <title>Тихая вода — цапля и котёнок</title>
+  <meta name="description" content="Три живые ASCII-миниатюры: цапля, котёнок с клубком и зайчик на морковной грядке.">
+  <title>Тихая вода — цапля, котёнок и зайчик</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%230b1715'/%3E%3Ctext x='8' y='29' font-size='28' fill='%23d7e3c5'%3E~%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=garden-1">
   <script defer src="pond.js"></script>
-  <script defer src="kitten.js?v=clear-kitten-3"></script>
+  <script defer src="kitten.js?v=garden-1"></script>
+  <script defer src="rabbit.js?v=garden-1"></script>
 </head>
 <body>
   <main>
@@ -25,6 +26,7 @@
     <div class="scene-tabs" role="tablist" aria-label="Выбрать миниатюру">
       <button id="pond-tab" role="tab" aria-selected="true" aria-controls="pond-view" tabindex="0"><span aria-hidden="true">~ ~</span> Пруд</button>
       <button id="kitten-tab" role="tab" aria-selected="false" aria-controls="kitten-view" tabindex="-1"><span aria-hidden="true">=^.^=</span> Котёнок</button>
+      <button id="rabbit-tab" role="tab" aria-selected="false" aria-controls="rabbit-view" tabindex="-1"><span aria-hidden="true">(\/)</span> Зайчик</button>
     </div>
     <div id="pond-view" role="tabpanel" aria-labelledby="pond-tab">
     <section class="pond" aria-label="Анимированный ASCII-пруд с гуляющей цаплей">
@@ -52,6 +54,19 @@
         <button id="throw-yarn" class="throw-button"><span aria-hidden="true">(@)</span> Бросить клубок</button>
       </section>
       <p class="keyboard-hint">Можно просто наблюдать или присоединиться: бросайте клубок кликом, перетаскивайте его или котёнка. Стрелки — бросок, пробел — пауза.</p>
+    </div>
+    <div id="rabbit-view" role="tabpanel" aria-labelledby="rabbit-tab" hidden>
+      <section class="pond rabbit-garden" aria-label="Зайчик на морковной грядке">
+        <canvas id="rabbit-scene" tabindex="0" role="application" aria-label="Зайчик сам находит морковки, вытаскивает их и ест. На грядке вырастают новые. Нажмите на землю, чтобы посадить морковку. Пробел — пауза, Enter — посадить."></canvas>
+        <div class="scene-label"><span>МОРКОВНЫЕ ДЕЛА</span><span class="scene-line"></span></div>
+        <div class="catch-count">СЪЕДЕНО <span id="carrot-count">0</span></div>
+        <div class="scene-caption"><span class="touch-icon" aria-hidden="true">\|/</span> клик по земле — посадить морковку</div>
+      </section>
+      <section class="controls kitten-controls" aria-label="Управление грядкой">
+        <div class="transport"><button id="rabbit-pause" class="pause" aria-pressed="false">Пауза</button><span class="control-divider"></span><span class="status" id="rabbit-status" aria-live="polite">Зайчик ищет морковку</span></div>
+        <button id="plant-carrot" class="throw-button">Посадить морковку</button>
+      </section>
+      <p class="keyboard-hint">Зайчик всё делает сам. Можно выбрать спелую морковку кликом или посадить новую на свободном месте. После обеда грядка вырастает снова.</p>
     </div>
     <footer><span>Немного символов. Немного тишины.</span><span>Всё движется, даже когда кажется, что нет.</span></footer>
   </main>

@@ -29,26 +29,34 @@
     say(paused?'Маленький перерыв':catchable?'Котёнок ищет клубок':'Мур-р. Сейчас снова поиграем.');
     last=0; draw();
   }
+  const scenes={
+    pond:{title:'Побыть у воды.',description:'Цапля идёт своим шагом.<br>Вода помнит каждое касание.'},
+    kitten:{title:'Ещё один клубок.',description:'Сам себе охотник.<br>Но с вами играть ещё интереснее.'},
+    rabbit:{title:'Морковка сама себя не съест.',description:'Найти. Вытащить. Схрумкать.<br>А потом ещё одну.'}
+  };
   function selectScene(name,updateHash=true){
+    if(!scenes[name])name='pond';
     active=name==='kitten';
-    document.querySelector('#pond-view').hidden=active; panel.hidden=!active;
-    tabs.forEach(t=>{const selected=t.id===(active?'kitten-tab':'pond-tab');t.setAttribute('aria-selected',String(selected));t.tabIndex=selected?0:-1;});
+    for(const key of Object.keys(scenes))document.querySelector('#'+key+'-view').hidden=key!==name;
+    tabs.forEach(t=>{const selected=t.id===name+'-tab';t.setAttribute('aria-selected',String(selected));t.tabIndex=selected?0:-1;});
     document.body.classList.toggle('kitten-active',active);
-    document.querySelector('#scene-title').textContent=active?'Ещё один клубок.':'Побыть у воды.';
-    document.querySelector('#scene-description').innerHTML=active?'Сам себе охотник.<br>Но с вами играть ещё интереснее.':'Цапля идёт своим шагом.<br>Вода помнит каждое касание.';
-    if(updateHash) history.replaceState(null,'',active?'#kitten':location.pathname+location.search);
-    if(active) resize(); else endDrag();
-    last=0;
+    document.querySelector('#scene-title').textContent=scenes[name].title;
+    document.querySelector('#scene-description').innerHTML=scenes[name].description;
+    if(updateHash)history.replaceState(null,'',name==='pond'?location.pathname+location.search:'#'+name);
+    if(active)resize();else endDrag();
+    window.dispatchEvent(new CustomEvent('scenechange',{detail:name}));last=0;
   }
   tabs.forEach((tab,index)=>{
-    tab.addEventListener('click',()=>selectScene(index===1?'kitten':'pond'));
+    const name=tab.id.replace('-tab','');
+    tab.addEventListener('click',()=>selectScene(name));
     tab.addEventListener('keydown',e=>{
       if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
-      e.preventDefault();const next=e.key==='Home'?0:e.key==='End'?1:1-index;
-      selectScene(next===1?'kitten':'pond');tabs[next].focus();
+      e.preventDefault();
+      const next=e.key==='Home'?0:e.key==='End'?tabs.length-1:(index+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;
+      selectScene(tabs[next].id.replace('-tab',''));tabs[next].focus();
     });
   });
-  window.addEventListener('hashchange',()=>selectScene(location.hash==='#kitten'?'kitten':'pond',false));
+  window.addEventListener('hashchange',()=>selectScene(location.hash.slice(1),false));
   function resize(){
     const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;
     const oldWidth=width,oldHeight=height; width=rect.width;height=rect.height;
@@ -289,5 +297,5 @@
     if(active&&!document.hidden){if(!paused)update(dt);draw();}
     requestAnimationFrame(tick);
   }
-  setPaused(paused);selectScene(location.hash==='#kitten'?'kitten':'pond',false);requestAnimationFrame(tick);
+  setPaused(paused);selectScene(location.hash.slice(1),false);requestAnimationFrame(tick);
 })();
