@@ -19,24 +19,24 @@
   function glyph(ch,x,y,color,alpha=1){ctx.fillStyle=color;ctx.globalAlpha=alpha;ctx.fillText(ch,x,y);ctx.globalAlpha=1;}
   const swaps={'/':'\\','\\':'/','(':")",')':'(','<':'>','>':'<',"'":'`','`':"'"};
   function art(rows,x,y,color,mirror=false){rows.forEach((row,r)=>{for(let c=0;c<row.length;c++)if(row[c]!==' ')glyph(mirror?(swaps[row[c]]||row[c]):row[c],x+(mirror?-c:c)*cw,y+r*u,color);});}
-  function mouth(){return{x:dog.x+dog.dir*cw*16,y:dog.y-u*9.5};}
+  function mouth(){return{x:dog.x+dog.dir*cw*20,y:dog.y-u*9.5};}
   function lift(){return flight?Math.sin(Math.PI*Math.min(1,flight.age/flight.duration))*Math.min(85,h*.2):0;}
   function drawDog(){
     const day=document.body.classList.contains('day');
-    const white=day?'#34483d':'#e5e9db',patch=day?'#728075':'#789084',pink=day?'#aa6575':'#e5a5b4';
+    const white=day?'#34483d':'#e5e9db',patch=day?'#728075':'#789084';
     const running=mode==='chase',hop=running?Math.abs(Math.sin(dog.phase))*u*.35:0;
     const x=dog.x,y=dog.y-hop,dir=dog.dir;
     const a=(rows,px,py,color=white)=>art(rows,x+dir*px*cw,y+py*u,color,dir<0);
     // One connected outline keeps head, neck, chest and back in proportion.
     const body=[
-      '                         /\\  /\\',
-      '                        /  \\/  \\',
-      '                       / ::| o  \\__',
-      '            .-""""-.___/ :::|      _o)',
-      '        _.-\'   ::      \\ :::/  .--\'',
-      '      .\'      ::       \\__/  /',
-      '     (        .----.        /',
-      '      \\______/      \\______/'
+      '                         .----.',
+      '                       .\'  __  `-.',
+      '                      /:: /  \\ o \\_',
+      '            .-""""-._/:: /    |   @)',
+      '        _.-\'  :::    \\::/    / .--\'',
+      '      .\'    :::         `---\'  /',
+      '     (        .----.          /',
+      '      \\______/      \\________/'
     ];
     // Far legs are drawn first, then the outline and the two near legs.
     const stride=running?Math.sin(dog.phase)*2:0;
@@ -52,10 +52,8 @@
     a(wag>0?['  .-~~-.'," / .--. `.",'( (    \\ \\',' \\_\\    `--']:[' .-~~~~-.',"( .----. `.",' \\_\\    \\ \\','         `--'],-23,-10,patch);
     a(body,-19,-13);
     leg(-11,stride,white);leg(5,-stride,white);
-    // A white blaze splits the dark eye patch; the small lower ear folds over.
-    a([':','::'],6,-12,patch);
-    a(['\\/'],7,-11,patch);
-    if(mode==='hold'&&Math.sin(clock*6)>0)a(['u'],13,-6,pink);
+    // Rounded crown, folded dark ear and a white muzzle read as a dog in profile.
+    a([': :', '::'], -5,-9,patch);
   }
   function draw(){
     if(!w||panel.hidden)return;
@@ -68,10 +66,10 @@
     const b=mode==='hold'?mouth():bone;
     if(mode!=='hold')glyph('( _ _ )',b.x-cw*3,b.y+u*.4,grass,.28);
     if(mode==='hold'){
-      art(['o====o'],b.x-cw*2,b.y,ivory);
+      art(['o-.     .-o','  =======',"o-'     `-o"],b.x-cw*5,b.y-u,ivory);
     }else{
       const roll=flight&&Math.floor(flight.age*12)%2;
-      art(roll?['o o',' X','o o']:['o-.   .-o',"  `==='", "o-'   `-o"],b.x-cw*4,b.y-u-lift(),ivory);
+      art(roll?['(o) (o)',' \\   /','  ===',' /   \\','(o) (o)']:['(o)         (o)',' \\===========/',' /===========\\','(o)         (o)'],b.x-cw*(roll?3:7),b.y-u*1.5-lift(),ivory);
     }
     if(mode==='hold')glyph('гав!',dog.x-cw*2,dog.y-u*15,ivory,.75);
     canvas.dataset.state=paused?'paused':drag?'dragging':flight?'throwing':mode;
@@ -90,7 +88,7 @@
     if(mode==='hold'){wait+=dt;if(wait>3.5&&!drag)randomToss();return;}
     const end=flight?flight.to:bone;
     const side=end.x>=w*.5?1:-1;
-    const tx=clamp(end.x-side*cw*16,cw*22,w-cw*22),ty=end.y+u*5;
+    const tx=clamp(end.x-side*cw*20,cw*23,w-cw*23),ty=end.y+u*5;
     const dy=clamp(ty,u*14,h-55)-dog.y,dx=tx-dog.x,dist=Math.hypot(dx,dy),step=Math.min(dist,dt*(w<600?200:290));
     dog.dir=side;
     if(dist>1){dog.x+=dx/dist*step;dog.y+=dy/dist*step;dog.phase+=dt*14;
