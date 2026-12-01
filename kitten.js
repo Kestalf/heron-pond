@@ -32,7 +32,8 @@
   const scenes={
     pond:{title:'Побыть у воды.',description:'Цапля идёт своим шагом.<br>Вода помнит каждое касание.'},
     kitten:{title:'Ещё один клубок.',description:'Сам себе охотник.<br>Но с вами играть ещё интереснее.'},
-    rabbit:{title:'Морковка сама себя не съест.',description:'Найти. Вытащить. Схрумкать.<br>А потом ещё одну.'}
+    rabbit:{title:'Морковка сама себя не съест.',description:'Найти. Вытащить. Схрумкать.<br>А потом ещё одну.'},
+    dog:{title:'Ну брось ещё раз!',description:'Бордер-колли всегда готов.<br>Особенно если у вас косточка.'}
   };
   function selectScene(name,updateHash=true){
     if(!scenes[name])name='pond';
