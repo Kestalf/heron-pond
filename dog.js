@@ -27,7 +27,13 @@
     const x=dog.x,y=dog.y-hop,dir=dog.dir;
     const a=(rows,px,py,color=white)=>art(rows,x+dir*px*cw,y+py*u,color,dir<0);
     // Sparse contours and dark patches leave the white collie blaze visible.
-    a(['     .-~~~~~~-.',"  .-'          `-.",' /                \\', '(     .----.       )'," `-._/      `-.___.'"],-13,-8);
+    a([
+      '     .-~~~~~~-.___/',
+      "  .-'",
+      ' /'+' '.repeat(23)+'/',
+      '(     .----.'+' '.repeat(12)+'/',
+      " `-._/      `-.________/"
+    ],-13,-8);
     a([': :       : :',': :      : :'], -8,-7,patch);
     const wag=Math.sin(clock*(mode==='hold'?12:7));
     a(wag>0?['  __',' / /',"( /",' \\`-.',"  `--'"]:[' __','/ /',"\\ `.",' `-.\\',"    `'"] ,-18,-10,patch);
