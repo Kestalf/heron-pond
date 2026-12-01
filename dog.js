@@ -19,43 +19,27 @@
   function glyph(ch,x,y,color,alpha=1){ctx.fillStyle=color;ctx.globalAlpha=alpha;ctx.fillText(ch,x,y);ctx.globalAlpha=1;}
   const swaps={'/':'\\','\\':'/','(':")",')':'(','<':'>','>':'<',"'":'`','`':"'"};
   function art(rows,x,y,color,mirror=false){rows.forEach((row,r)=>{for(let c=0;c<row.length;c++)if(row[c]!==' ')glyph(mirror?(swaps[row[c]]||row[c]):row[c],x+(mirror?-c:c)*cw,y+r*u,color);});}
-  function mouth(){return{x:dog.x,y:dog.y-u*10.2};}
+  function mouth(){return{x:dog.x+dog.dir*cw*18,y:dog.y-u*7};}
   function lift(){return flight?Math.sin(Math.PI*Math.min(1,flight.age/flight.duration))*Math.min(85,h*.2):0;}
   function drawDog(){
-    const day=document.body.classList.contains('day');
-    const fur=day?'#3e5048':'#e5e9db',patch=day?'#748074':'#748d80',pink=day?'#ad6573':'#e7a5b4';
-    const running=mode==='chase',hop=running?Math.abs(Math.sin(dog.phase))*u*.65:Math.sin(clock*2)*.7;
-    const x=dog.x,y=dog.y-hop;
-    const a=(rows,px,py,color=fur)=>art(rows,x+px*cw,y+py*u,color);
-    // A front-facing puppy: oversized floppy ears, a broad muzzle and short paws.
+    const day=document.body.classList.contains('day'),white=day?'#3e4c42':'#e5e9db',patch=day?'#657367':'#899b90',pink=day?'#b16676':'#dda3ad';
+    const hop=mode==='chase'?Math.abs(Math.sin(dog.phase))*u*.6:0;
+    const x=dog.x,y=dog.y-hop,dir=dog.dir;
+    const a=(rows,px,py,color=white)=>art(rows,x+dir*px*cw,y+py*u,color,dir<0);
+    // Sparse contours and dark patches leave the white collie blaze visible.
+    a(['     .-~~~~~~-.',"  .-'          `-.",' /                \\', '(     .----.       )'," `-._/      `-.___.'"],-13,-8);
+    a([': :       : :',': :      : :'], -8,-7,patch);
     const wag=Math.sin(clock*(mode==='hold'?12:7));
-    if(dog.dir>0)a(wag>0?['  .-.',' / /',"( (___", " `----'"]:[' .---.','( .-. \\',' \\_) )',"   `-'"],-13,-8,patch);
-    else a(wag>0?[' .-.',' \\ \\','__ ) )',"`---'"]:[' .---.','/ .-. )','( (_/'," `-'"],8,-8,patch);
-    a([
-      '      /  \\',
-      '  .--(    )--.',
-      ' / ::         \\',
-      '( ::: |  |     )',
-      ' \\    |  |    /',
-      '  `-._|__|_.-\''
-    ],-8,-8);
-    const blink=Math.sin(clock*.9)>.996;
-    a([
-      '     .-""""""-.',
-      ' .--/          \\--.',
-      blink?'/    \\  -  -  /    \\':'/    \\  o  o  /    \\',
-      '|     |  __  |     |',
-      ' \\___/  (oo)  \\___/',
-      '    (    __    )',
-      '     `-.____.-\''
-    ],-10,-15);
-    // One shaded ear and a white forehead make the collie-inspired markings clear.
-    a([': :',': :'], -8,-12,patch);
-    a(['|'],0,-12,fur);
-    const step=running?Math.sin(dog.phase):0;
-    a(['(__)'],-3+step,-1-Math.max(0,step)*.7);
-    a(['(__)'],2-step,-1-Math.max(0,-step)*.7);
-    if(mode==='hold'&&Math.sin(clock*5)>0)a(['U'],0,-9,pink);
+    a(wag>0?['  __',' / /',"( /",' \\`-.',"  `--'"]:[' __','/ /',"\\ `.",' `-.\\',"    `'"] ,-18,-10,patch);
+    a(['  /\\'," /::\\__",'/:::|  `-.','|:::| o   \\__',' \\::|       _o)',"  `-\\__  .-'",'       `-\''],5,-12);
+    a([':','::',':'],7,-11,patch);
+    a(['|','|'],9,-10,white);
+    if(mode==='hold'&&Math.sin(clock*8)>0)a(['u'],16,-5,pink);
+    const stride=mode==='chase'?Math.sin(dog.phase):0;
+    for(let i=0;i<4;i++){
+      const px=i<2?-8+i*3:6+(i-2)*3,step=stride*(i%2?1:-1);
+      a(step>.2?[' / /','(_/']:step<-.2?[' \\ \\','  \\_)']:[' | |','(__)'],px,-3,i%2?patch:white);
+    }
   }
   function draw(){
     if(!w||panel.hidden)return;
@@ -90,7 +74,7 @@
     if(mode==='hold'){wait+=dt;if(wait>3.5&&!drag)randomToss();return;}
     const end=flight?flight.to:bone;
     const side=end.x>=w*.5?1:-1;
-    const tx=clamp(end.x-side*cw*12,cw*15,w-cw*15),ty=end.y+u*5;
+    const tx=clamp(end.x-side*cw*18,cw*18,w-cw*18),ty=end.y+u*5;
     const dy=clamp(ty,u*14,h-55)-dog.y,dx=tx-dog.x,dist=Math.hypot(dx,dy),step=Math.min(dist,dt*(w<600?200:290));
     dog.dir=side;
     if(dist>1){dog.x+=dx/dist*step;dog.y+=dy/dist*step;dog.phase+=dt*14;
