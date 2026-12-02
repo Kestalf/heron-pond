@@ -9,3 +9,5 @@
 #rabbit-scene{touch-action:manipulation}#rabbit-scene:focus-visible{outline-offset:-5px}.rabbit-garden{background:radial-gradient(ellipse at 50% 90%,#8d9f3010,transparent 70%),var(--panel)}body:has(#rabbit-tab[aria-selected="true"]) h1{font-size:clamp(34px,4.2vw,62px);max-width:900px}.scene-tabs{flex-wrap:wrap}@media(max-width:700px){.scene-tabs{gap:4px}.scene-tabs button{font-size:13px;padding:10px 12px;gap:7px}.rabbit-garden .scene-caption{font-size:11px}}
 
 #dog-scene{touch-action:none}#dog-scene:focus-visible{outline-offset:-5px}.dog-meadow{background:radial-gradient(ellipse at 40% 85%,#91ad4b0d,transparent 70%),var(--panel)}@media(max-width:700px){.dog-meadow .scene-caption{font-size:10px;right:12px}.scene-tabs button{padding:10px 9px;gap:5px}}
+
+#ducks-scene{touch-action:manipulation}#ducks-scene:focus-visible{outline-offset:-5px}.duck-lake{background:radial-gradient(ellipse at 50% 70%,#7ba7a512,transparent 70%),var(--panel)}@media(max-width:700px){.duck-lake .scene-caption{font-size:11px}.duck-lake .scene-label{letter-spacing:1px}}

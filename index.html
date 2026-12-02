@@ -4,14 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0b1715">
-  <meta name="description" content="Живые ASCII-миниатюры: цапля, котёнок, зайчик и бордер-колли с косточкой.">
+  <meta name="description" content="Живые ASCII-миниатюры: цапля, котёнок, зайчик, собачка и утка с утятами на озере.">
   <title>Тихая вода — маленький ASCII-мир</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%230b1715'/%3E%3Ctext x='8' y='29' font-size='28' fill='%23d7e3c5'%3E~%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css?v=neck-fix-6">
+  <link rel="stylesheet" href="style.css?v=duck-lake-1">
   <script defer src="pond.js"></script>
-  <script defer src="kitten.js?v=neck-fix-6"></script>
-  <script defer src="rabbit.js?v=neck-fix-6"></script>
-  <script defer src="dog.js?v=neck-fix-6"></script>
+  <script defer src="kitten.js?v=duck-lake-1"></script>
+  <script defer src="rabbit.js?v=duck-lake-1"></script>
+  <script defer src="dog.js?v=duck-lake-1"></script>
+  <script defer src="ducks.js?v=duck-lake-1"></script>
 </head>
 <body>
   <main>
@@ -29,6 +30,7 @@
       <button id="kitten-tab" role="tab" aria-selected="false" aria-controls="kitten-view" tabindex="-1"><span aria-hidden="true">=^.^=</span> Котёнок</button>
       <button id="rabbit-tab" role="tab" aria-selected="false" aria-controls="rabbit-view" tabindex="-1"><span aria-hidden="true">(\/)</span> Зайчик</button>
       <button id="dog-tab" role="tab" aria-selected="false" aria-controls="dog-view" tabindex="-1"><span aria-hidden="true">/o__</span> Собачка</button>
+      <button id="ducks-tab" role="tab" aria-selected="false" aria-controls="ducks-view" tabindex="-1"><span aria-hidden="true">(o)&gt;</span> Утки</button>
     </div>
     <div id="pond-view" role="tabpanel" aria-labelledby="pond-tab">
     <section class="pond" aria-label="Анимированный ASCII-пруд с гуляющей цаплей">
@@ -82,6 +84,19 @@
         <button id="throw-bone" class="throw-button"><span aria-hidden="true">o==o</span> Бросить косточку</button>
       </section>
       <p class="keyboard-hint">Бросайте косточку кликом или перетаскивайте мышью и пальцем. Колли подбежит, подхватит её и будет радоваться. Стрелки — бросок, пробел — пауза.</p>
+    </div>
+    <div id="ducks-view" role="tabpanel" aria-labelledby="ducks-tab" hidden>
+      <section class="pond duck-lake" aria-label="Утка и четыре утёнка на озере">
+        <canvas id="ducks-scene" tabindex="0" role="application" aria-label="Утка с четырьмя утятами плавают по озеру. Нажмите на воду, чтобы бросить зёрнышки. Утки подплывут и склюют их. Enter — бросить зерно, пробел — пауза."></canvas>
+        <div class="scene-label"><span>МАМА, МЫ ЗА ТОБОЙ</span><span class="scene-line"></span></div>
+        <div class="catch-count">СКЛЁВАНО <span id="grain-count">0</span></div>
+        <div class="scene-caption"><span class="touch-icon" aria-hidden="true">. : .</span> коснитесь воды — бросьте зёрнышки</div>
+      </section>
+      <section class="controls kitten-controls" aria-label="Управление озером">
+        <div class="transport"><button id="ducks-pause" class="pause" aria-pressed="false">Пауза</button><span class="control-divider"></span><span class="status" id="ducks-status" aria-live="polite">Утята плывут за мамой</span></div>
+        <button id="feed-ducks" class="throw-button"><span aria-hidden="true">. : .</span> Бросить зёрнышки</button>
+      </section>
+      <p class="keyboard-hint">Бросайте зёрнышки кликом по воде или касанием. Утята разберут угощение, а потом снова соберутся за мамой. Enter — покормить, пробел — пауза.</p>
     </div>
     <footer><span>Немного символов. Немного тишины.</span><span>Всё движется, даже когда кажется, что нет.</span></footer>
   </main>
