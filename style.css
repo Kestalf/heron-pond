@@ -11,3 +11,5 @@
 #dog-scene{touch-action:none}#dog-scene:focus-visible{outline-offset:-5px}.dog-meadow{background:radial-gradient(ellipse at 40% 85%,#91ad4b0d,transparent 70%),var(--panel)}@media(max-width:700px){.dog-meadow .scene-caption{font-size:10px;right:12px}.scene-tabs button{padding:10px 9px;gap:5px}}
 
 #ducks-scene{touch-action:manipulation}#ducks-scene:focus-visible{outline-offset:-5px}.duck-lake{background:radial-gradient(ellipse at 50% 70%,#7ba7a512,transparent 70%),var(--panel)}@media(max-width:700px){.duck-lake .scene-caption{font-size:11px}.duck-lake .scene-label{letter-spacing:1px}}
+
+#axolotl-scene{touch-action:manipulation}#axolotl-scene:focus-visible{outline-offset:-5px}.axolotl-tank{background:radial-gradient(ellipse at 50% 20%,#618c9a1f,transparent 80%),var(--panel)}@media(max-width:700px){.axolotl-tank .scene-label{font-size:8px;letter-spacing:1px}.axolotl-tank .scene-caption{font-size:11px}}
